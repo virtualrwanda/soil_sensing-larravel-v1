@@ -1,0 +1,26 @@
+# Legacy prototype and local-only artifacts
+/index.php
+/api.php
+/bootstrap.php
+/config.php
+/schema.sql
+/style.css
+/DEVICE/
+/EQ/
+/FA/
+*.zip
+*.log
+**/.env
+**/.env.*
+!**/.env.example
+**/vendor/
+**/node_modules/
+**/database/*.sqlite*
+**/.phpunit.result.cache
+**/storage/logs/*
+!**/storage/logs/.gitignore
+**/storage/framework/cache/data/*
+**/storage/framework/sessions/*
+**/storage/framework/views/*
+!**/storage/framework/**/.gitignore
+**/bootstrap/cache/*.php
