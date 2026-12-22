@@ -90,3 +90,16 @@ php artisan soil:check-config
 ```
 
 Do not run migrations against local XAMPP expecting Vercel to receive the data. Redeploy Vercel after setting production environment variables. Never add a public web endpoint that executes migrations. Configure the ESP32 server URL as https://soil-sensing-laravel.vercel.app; its API key is the registered device key, not the database password.
+
+## PostgreSQL conversion (current deployment target)
+
+The app now defaults to PostgreSQL, and Vercel uses `DB_CONNECTION=pgsql` with `DB_SSLMODE=require`. The existing local `.env` remains on MySQL so the source data is preserved. GitHub Actions tests migrations and workflows on PostgreSQL 16. The Laravel migrations create the PostgreSQL schema; do not import the legacy MySQL schema.sql.
+
+1. Create a dedicated empty PostgreSQL database (for example Neon).
+2. Set `DB_URL` to the provider's PostgreSQL connection URL directly in Vercel's environment settings. It should include required TLS settings. Alternatively set DB_HOST, DB_PORT=5432, DB_DATABASE, DB_USERNAME and DB_PASSWORD. Do not commit credentials.
+3. From a trusted machine with PHP's pdo_pgsql extension enabled, configure a temporary deployment environment for that target and run `php artisan migrate --force`. Never overwrite the local MySQL settings until the data is transferred and verified.
+4. Run `php artisan soil:export-postgres --source=mysql` while the source MySQL credentials are configured. The command writes a private SQL transfer under `storage/app/private/`, excluded from Git. It includes users, farms, devices, readings and farm logs with existing IDs and resets PostgreSQL sequences. It excludes sessions, cache, job queues and migration metadata.
+5. Import the generated SQL into the EMPTY migrated PostgreSQL database using `psql --set ON_ERROR_STOP=on --file=PATH`, with the connection supplied securely through your PostgreSQL client/environment. An import error rolls back inserts; do not rerun against a populated target.
+6. Run `php artisan soil:check-config` against the cloud database, redeploy Vercel, and test account login, datasets, charts and device submissions.
+
+Passwords are preserved as hashes, so existing logins continue working after import. No APP_KEY is exported; preserve the production key already configured. Transfer files contain personal information and credential hashes; protect and remove them after verification. Older MySQL deployment notes above are superseded by this PostgreSQL section.

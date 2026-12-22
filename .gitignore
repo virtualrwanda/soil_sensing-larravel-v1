@@ -26,3 +26,5 @@
 **/bootstrap/cache/*.php
 
 **/.vercel/
+
+**/storage/app/private/*.sql

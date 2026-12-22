@@ -9,6 +9,7 @@
     "APP_ENV":"production", "APP_DEBUG":"false",
     "LOG_CHANNEL":"stderr", "SESSION_DRIVER":"cookie",
     "SESSION_SECURE_COOKIE":"true", "CACHE_STORE":"database",
-    "DB_CONNECTION":"mysql", "QUEUE_CONNECTION":"sync"
+    "DB_CONNECTION":"pgsql", "DB_SSLMODE":"require", "QUEUE_CONNECTION":"sync"
   }
 }
+
