@@ -28,3 +28,5 @@
 **/.vercel/
 
 **/storage/app/private/*.sql
+
+/firmware/**/device_config.h

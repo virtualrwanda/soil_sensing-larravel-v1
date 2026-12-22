@@ -30,3 +30,5 @@ Route::get('/datasets/table',[\App\Http\Controllers\DatasetTableController::clas
 Route::post('/devices/{device}/settings',[\App\Http\Controllers\DeviceController::class,'update'])->whereNumber('device')->middleware('auth');
 Route::post('/devices/{device}/rotate-key',[\App\Http\Controllers\DeviceController::class,'rotate'])->whereNumber('device')->middleware(['auth','throttle:10,1']);
 
+
+Route::post('/devices/{device}/transfer',[\App\Http\Controllers\DeviceController::class,'transfer'])->whereNumber('device')->middleware('auth');
