@@ -17,8 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
-            if ($request->isMethod('post') && $request->is('login', 'register') && !$request->expectsJson()) {
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, \Illuminate\Http\Request $request) {
+            if ($e->getStatusCode() === 419 && $request->isMethod('post') && $request->is('login', 'register') && !$request->expectsJson()) {
                 return redirect('/'.($request->is('register')?'register':'login').'?expired=1')->withHeaders(['Cache-Control'=>'private, no-store']);
             }
         });
