@@ -7,9 +7,10 @@
   ],
   "env": {
     "APP_ENV":"production", "APP_DEBUG":"false",
-    "LOG_CHANNEL":"stderr", "SESSION_DRIVER":"cookie",
+    "LOG_CHANNEL":"stderr", "SESSION_DRIVER":"database", "SESSION_COOKIE":"soilscan_session_v2", "SESSION_SAME_SITE":"lax", "SESSION_PATH":"/",
     "SESSION_SECURE_COOKIE":"true", "CACHE_STORE":"database",
     "DB_CONNECTION":"pgsql", "DB_SSLMODE":"require", "QUEUE_CONNECTION":"sync"
   }
 }
+
 

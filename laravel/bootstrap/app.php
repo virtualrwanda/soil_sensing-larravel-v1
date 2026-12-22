@@ -12,9 +12,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->web(append: [\App\Http\Middleware\PrivatePageHeaders::class]);
         if (getenv('VERCEL')) { $middleware->trustProxies(at: '*'); }
         //
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->render(function (\Illuminate\Session\TokenMismatchException $e, \Illuminate\Http\Request $request) {
+            if ($request->isMethod('post') && $request->is('login', 'register') && !$request->expectsJson()) {
+                return redirect('/'.($request->is('register')?'register':'login').'?expired=1')->withHeaders(['Cache-Control'=>'private, no-store']);
+            }
+        });
         //
     })->create();
