@@ -76,3 +76,17 @@ Send `Content-Type: application/json` for POST requests. Default reporting inter
 Vercel project: `soil-sensing-laravel`, root directory `laravel`. Uses the community PHP 8.4 runtime, pinned as `vercel-php@0.8.0`. Runtime storage and compiled views use `/tmp`; no application data is stored there. Sessions use encrypted cookies. Database-backed cache is required for consistent rate limits across function instances.
 
 Set these in the Vercel dashboard for the deployment environment: APP_KEY (a new production-only Laravel key), APP_URL, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD and provider-required TLS options. Never reuse the local .env file in Git. Use externally hosted MySQL reachable from Vercel. Run `php artisan migrate --force` from a trusted workstation/CI against that cloud database; migrations are not run during requests or every Vercel build. Do not configure a local XAMPP host or ephemeral SQLite database. Public pages can render before the database is connected, but login, registration, dashboards and device endpoints need it.
+
+### Completing the production database connection
+
+In Vercel → soil-sensing-laravel → Settings → Environment Variables, set DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME and DB_PASSWORD for Production. DB_CONNECTION is currently mysql. The database must be hosted remotely and reachable from Vercel. Set MYSQL_ATTR_SSL_CA to a deployed CA file path when required by the MySQL provider. APP_KEY is already configured; do not replace it after users start signing in.
+
+Using a trusted local deployment environment configured with that same cloud database, run:
+
+```sh
+php artisan soil:check-config
+php artisan migrate --force
+php artisan soil:check-config
+```
+
+Do not run migrations against local XAMPP expecting Vercel to receive the data. Redeploy Vercel after setting production environment variables. Never add a public web endpoint that executes migrations. Configure the ESP32 server URL as https://soil-sensing-laravel.vercel.app; its API key is the registered device key, not the database password.

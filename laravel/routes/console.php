@@ -12,3 +12,11 @@ Artisan::command('inspire', function () {
 })->purpose('Apply versioned soil conversions to existing sensor readings without changing raw data');
 
 \Illuminate\Support\Facades\Artisan::command('soil:demo {user : Account ID that owns the demo farms}',function(){ $result=\App\Support\DemoFarmData::insert((int)$this->argument('user'));$this->info(json_encode($result));})->purpose('Insert 200 synthetic readings across three labelled demo farms');
+
+Artisan::command('soil:check-config',function(){
+ $failed=false;$this->line('APP_KEY: '.(config('app.key')?'configured':'MISSING'));$this->line('APP_URL: '.config('app.url'));$this->line('Database driver: '.config('database.default'));$this->line('Sessions: '.config('session.driver'));$this->line('Cache: '.config('cache.default'));
+ if(!config('app.key'))$failed=true;
+ try{\Illuminate\Support\Facades\DB::connection()->getPdo();$this->info('Database connection: OK');foreach(['users','farms','devices','readings','farm_logs','cache','cache_locks'] as $table){if(\Illuminate\Support\Facades\Schema::hasTable($table))$this->line($table.': OK');else{$this->error($table.': missing — run migrations');$failed=true;}}if(\Illuminate\Support\Facades\Schema::hasTable('devices')&&!\Illuminate\Support\Facades\Schema::hasColumn('devices','enabled')){$this->error('Device migration is missing');$failed=true;}}
+ catch(\Throwable $e){$this->error('Database unavailable. Check host, database, username, password, port, network and TLS. Credentials are not printed.');$failed=true;}
+ return $failed?1:0;
+})->purpose('Verify deployment configuration without exposing secrets');
