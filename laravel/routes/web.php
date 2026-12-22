@@ -12,7 +12,7 @@ Route::middleware('auth')->group(function(){foreach(['logout','farm','device','l
 Route::get('/dashboard',[FarmController::class,'dashboard'])->middleware('auth');
 
 
-Route::get('/dashboard/{page}',[FarmController::class,'dashboard'])->where('page','sensors|crops|fertilizer|insights|farms|weather|map|reports|datasets')->middleware('auth');
+Route::get('/dashboard/{page}',[FarmController::class,'dashboard'])->where('page','sensors|crops|fertilizer|insights|farms|weather|map|reports|datasets|devices')->middleware('auth');
 
 Route::get('/farms/{farm}/weather',[\App\Http\Controllers\WeatherController::class,'show'])->whereNumber('farm')->middleware(['auth','throttle:60,1']);
 
@@ -26,3 +26,7 @@ Route::get('/reports/export',[\App\Http\Controllers\ReportController::class,'exp
 Route::middleware('auth')->group(function(){Route::get('/datasets/template',[\App\Http\Controllers\DatasetController::class,'template']);Route::get('/datasets/export',[\App\Http\Controllers\DatasetController::class,'export']);Route::post('/datasets/import',[\App\Http\Controllers\DatasetController::class,'import'])->middleware('throttle:10,1');});
 
 Route::get('/datasets/table',[\App\Http\Controllers\DatasetTableController::class,'index'])->middleware('auth');
+
+Route::post('/devices/{device}/settings',[\App\Http\Controllers\DeviceController::class,'update'])->whereNumber('device')->middleware('auth');
+Route::post('/devices/{device}/rotate-key',[\App\Http\Controllers\DeviceController::class,'rotate'])->whereNumber('device')->middleware(['auth','throttle:10,1']);
+

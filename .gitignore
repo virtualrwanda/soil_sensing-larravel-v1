@@ -24,3 +24,5 @@
 **/storage/framework/views/*
 !**/storage/framework/**/.gitignore
 **/bootstrap/cache/*.php
+
+**/.vercel/

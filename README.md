@@ -58,3 +58,21 @@ php artisan view:cache
 ```
 
 Preserve the existing APP_KEY on subsequent deployments. Give the PHP process write access to storage and bootstrap/cache. Configure HTTPS and backups. Never publish .env, the database, logs, uploaded datasets or credentials. The current UI uses public CDN assets (Tailwind browser runtime, Chart.js, Leaflet and DataTables); there is no required npm build for the active views. The existing Vite scaffold is not currently used by those views.
+
+## Hardware device setup
+
+Open **Device setup** at `/dashboard/devices`. Register a serial under a farm and copy its one-time key. Configure firmware with your server's reachable LAN IP / HTTPS URL, serial and key. `127.0.0.1` on an ESP32 or other device refers to that device, not the computer running Laravel. For LAN development run `php artisan serve --host=0.0.0.0 --port=8000` and configure the host firewall as needed.
+
+Authenticated endpoints (all require `Authorization: Bearer DEVICE_KEY` and `Accept: application/json`):
+
+- `GET /api/device/config?serial=YOUR-SERIAL`: farm coordinates, crop, units, reporting interval and endpoint URLs.
+- `POST /api/device/heartbeat`: JSON `{"serial":"YOUR-SERIAL"}`; updates last contact only.
+- `POST /api/readings`: JSON with serial, optional ISO timestamp and actual sensor measurements as in the example above; updates last contact and saves calculated values.
+
+Send `Content-Type: application/json` for POST requests. Default reporting interval is 300 seconds; allowed range 30–86400. Firmware must fetch configuration and implement this interval. Keys can be replaced and devices disabled on the setup screen. Replacing a key immediately invalidates the old key. No firmware has been flashed by this setup; these are server-side configuration and integration endpoints. HTTP status: 201 saved reading, 200 config/heartbeat, 401 invalid/disabled key, 422 validation, 429 rate limit. Retries currently produce separate reading records; do not blindly retry successful requests.
+
+## Vercel deployment
+
+Vercel project: `soil-sensing-laravel`, root directory `laravel`. Uses the community PHP 8.4 runtime, pinned as `vercel-php@0.8.0`. Runtime storage and compiled views use `/tmp`; no application data is stored there. Sessions use encrypted cookies. Database-backed cache is required for consistent rate limits across function instances.
+
+Set these in the Vercel dashboard for the deployment environment: APP_KEY (a new production-only Laravel key), APP_URL, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD and provider-required TLS options. Never reuse the local .env file in Git. Use externally hosted MySQL reachable from Vercel. Run `php artisan migrate --force` from a trusted workstation/CI against that cloud database; migrations are not run during requests or every Vercel build. Do not configure a local XAMPP host or ephemeral SQLite database. Public pages can render before the database is connected, but login, registration, dashboards and device endpoints need it.
