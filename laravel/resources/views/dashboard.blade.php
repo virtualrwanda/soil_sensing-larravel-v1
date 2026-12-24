@@ -37,8 +37,7 @@
 
 @if($page==='farms')
 @include('partials.parcels')
-<div class="field-grid"><section><h2>Tell us about your farm</h2><p class="form-hint">Give your field a name you recognise, then add its location.</p><form method="post" action="{{ url('farm') }}">@csrf
-@foreach(['name'=>'Farm name','crop_code'=>'What are you growing?','size_ha'=>'Area (ha)','latitude'=>'Latitude','longitude'=>'Longitude','altitude'=>'Altitude (m, optional)'] as $key=>$label)<label>{{ $label }}<input name="{{ $key }}" @if(!in_array($key,['name','crop_code'])) type="number" step="any" @endif @if($key!=='altitude') required @endif value="{{ old($key) }}"></label>@endforeach<button>Save farm</button></form></section>
+<div class="field-grid">@include('partials.register-farm')
 <section><h2>Keep your farm story growing</h2><p class="form-hint">Connect a sensor or jot down a harvest or fertilizer application.</p>@if($farms->isEmpty())<p>Start by adding a farm on this page. Then you can connect a sensor and record your work.</p>@else
 @foreach(['device','log'] as $action)<form method="post" action="{{ url($action) }}" @if($action==='log') id="record-entry" @endif>@csrf<label>Farm<select name="farm_id">@foreach($farms as $farm)<option value="{{ $farm->id }}">{{ $farm->name }}</option>@endforeach</select></label>
 @if($action==='device')<label>Sensor serial number<input name="serial" required></label>@else
