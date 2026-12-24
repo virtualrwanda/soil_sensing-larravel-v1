@@ -1,6 +1,7 @@
 <?php
 
 use Monolog\Handler\NullHandler;
+use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
@@ -98,7 +99,13 @@ return [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
-            'formatter' => env('LOG_STDERR_FORMATTER'),
+            // Keep the error message visible in serverless log records instead
+            // of letting a long exception trace displace it from the log tail.
+            'formatter' => env('LOG_STDERR_FORMATTER', LineFormatter::class),
+            'formatter_with' => [
+                'format' => "[%datetime%] %level_name%: %message%\n",
+                'allowInlineLineBreaks' => false,
+            ],
             'with' => [
                 'stream' => 'php://stderr',
             ],
