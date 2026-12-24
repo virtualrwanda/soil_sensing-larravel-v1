@@ -40,4 +40,5 @@ Route::middleware('auth')->group(function(){
  Route::post('/farms/{farm}/edit',[FarmController::class,'updateFarm'])->whereNumber('farm');
 });
 
-Route::get('/overview/live',[FarmController::class,'dashboard'])->middleware(['auth','throttle:30,1']);
+Route::get('/overview/live',[\App\Http\Controllers\LiveReadingController::class,'index'])->middleware(['auth','throttle:30,1']);
+

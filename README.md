@@ -113,3 +113,7 @@ Farms, devices, sensor history, reports and datasets remain scoped to each ownin
 ## Farm selection and live overview
 
 The overview lists the signed-in user's farms as selectable cards and a selector. `?farm_id=ID` scopes statistics, sensor history, weather and field activity to that farm; unowned IDs return 404. `GET /overview/live?farm_id=ID` is authenticated, non-cacheable HTML for the dashboard's five-second polling. It performs no sensor writes. Refresh stops in hidden browser tabs, can be paused independently of device uploads, and backs off on failures. Latest reading timestamps and a five-minute freshness label distinguish older data. Chart summaries remain daily averages, while the latest sensor table shows the newest individual reading per device. New readings appear on the next successful poll after the device sends them; this does not increase the device reporting frequency.
+
+### Live refresh performance update
+
+The browser now requests only the latest-reading table every 15 seconds. The live endpoint uses two batched data queries (farm ownership and devices/latest readings), excluding session and throttle middleware queries. It does not recalculate analytics, redraw charts, re-fetch weather, or rebuild the entire overview. Historical charts/statistics update on page reload. Hidden tabs and paused refresh send no scheduled requests; failures back off to two minutes. This supersedes the previous five-second full-overview refresh behavior.

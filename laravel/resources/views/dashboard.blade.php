@@ -4,7 +4,7 @@
 @if($page==='overview')
 @include('partials.overview-selector')
 @include('partials.overview')
-<script src="{{ asset('overview-live.js') }}" defer></script>
+<script src="{{ asset('overview-live.js').'?v=2' }}" defer></script>
 @endif
 @if($page==='weather')
 @include('partials.weather')
