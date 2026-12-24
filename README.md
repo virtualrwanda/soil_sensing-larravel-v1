@@ -103,3 +103,9 @@ The app now defaults to PostgreSQL, and Vercel uses `DB_CONNECTION=pgsql` with `
 6. Run `php artisan soil:check-config` against the cloud database, redeploy Vercel, and test account login, datasets, charts and device submissions.
 
 Passwords are preserved as hashes, so existing logins continue working after import. No APP_KEY is exported; preserve the production key already configured. Transfer files contain personal information and credential hashes; protect and remove them after verification. Older MySQL deployment notes above are superseded by this PostgreSQL section.
+
+## Accounts and farm ownership
+
+My account (`/dashboard/account`) lets signed-in users edit their name, email and password after confirming their current password. User accounts (`/dashboard/users`) is administrator-only and allows creating regular accounts and editing account details. Administrator assignment is an explicit operator action via `php artisan soil:make-admin USER_ID`; public signup and posted form fields cannot grant administrator privileges. No account is promoted automatically by migrations. Identify and confirm the intended account before using that command.
+
+Farms, devices, sensor history, reports and datasets remain scoped to each owning user. Users can edit their own farm details in Farms & records. Profile changes retain the same account ID, preserving farm ownership. Admin account editing does not transfer farms or provide a bypass around the existing owner-only farm routes.

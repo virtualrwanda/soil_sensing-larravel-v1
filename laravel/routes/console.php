@@ -20,3 +20,5 @@ Artisan::command('soil:check-config',function(){
  catch(\Throwable $e){$this->error('Database unavailable. Check host, database, username, password, port, network and TLS. Credentials are not printed.');$failed=true;}
  return $failed?1:0;
 })->purpose('Verify deployment configuration without exposing secrets');
+
+Artisan::command('soil:make-admin {user : Existing user ID}',function(){ $user=\App\Models\User::find($this->argument('user'));if(!$user){$this->error('User not found');return 1;}$user->is_admin=true;$user->save();$this->info('Administrator access granted to user ID '.$user->id);return 0;})->purpose('Explicitly grant administrator access to an existing account');

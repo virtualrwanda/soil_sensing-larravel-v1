@@ -12,7 +12,7 @@ Route::middleware('auth')->group(function(){foreach(['logout','farm','device','l
 Route::get('/dashboard',[FarmController::class,'dashboard'])->middleware('auth');
 
 
-Route::get('/dashboard/{page}',[FarmController::class,'dashboard'])->where('page','sensors|crops|fertilizer|insights|farms|weather|map|reports|datasets|devices')->middleware('auth');
+Route::get('/dashboard/{page}',[FarmController::class,'dashboard'])->where('page','sensors|crops|fertilizer|insights|farms|weather|map|reports|datasets|devices|account|users')->middleware('auth');
 
 Route::get('/farms/{farm}/weather',[\App\Http\Controllers\WeatherController::class,'show'])->whereNumber('farm')->middleware(['auth','throttle:60,1']);
 
@@ -32,3 +32,10 @@ Route::post('/devices/{device}/rotate-key',[\App\Http\Controllers\DeviceControll
 
 
 Route::post('/devices/{device}/transfer',[\App\Http\Controllers\DeviceController::class,'transfer'])->whereNumber('device')->middleware('auth');
+
+Route::middleware('auth')->group(function(){
+ Route::post('/account',[\App\Http\Controllers\AccountController::class,'profile'])->middleware('throttle:10,1');
+ Route::post('/admin/users',[\App\Http\Controllers\AccountController::class,'create'])->middleware('throttle:10,1');
+ Route::post('/admin/users/{user}',[\App\Http\Controllers\AccountController::class,'update'])->middleware('throttle:10,1');
+ Route::post('/farms/{farm}/edit',[FarmController::class,'updateFarm'])->whereNumber('farm');
+});
