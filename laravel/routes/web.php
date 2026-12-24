@@ -42,3 +42,5 @@ Route::middleware('auth')->group(function(){
 
 Route::get('/overview/live',[\App\Http\Controllers\LiveReadingController::class,'index'])->middleware(['auth','throttle:30,1']);
 
+
+Route::post('/devices/{device}/reassign',[\App\Http\Controllers\DeviceController::class,'reassign'])->whereNumber('device')->middleware('auth');

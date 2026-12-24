@@ -117,3 +117,9 @@ The overview lists the signed-in user's farms as selectable cards and a selector
 ### Live refresh performance update
 
 The browser now requests only the latest-reading table every 15 seconds. The live endpoint uses two batched data queries (farm ownership and devices/latest readings), excluding session and throttle middleware queries. It does not recalculate analytics, redraw charts, re-fetch weather, or rebuild the entire overview. Historical charts/statistics update on page reload. Hidden tabs and paused refresh send no scheduled requests; failures back off to two minutes. This supersedes the previous five-second full-overview refresh behavior.
+
+## Reassigning an existing sensor
+
+Device setup now offers **Assign this device to another farm**. Use it instead of registering a duplicate serial. It retains the same physical device ID, serial number, API-key hash, reporting interval and upload settings. Reassignment is restricted to the current owner's farms. Pause transfer before physically moving the probe; resume after positioning it in the new farm. The firmware does not need a replacement key.
+
+Readings now store their own farm_id. The migration fills this field for existing rows from the device's assignment at migration time; it cannot reconstruct undocumented moves made before this feature. Subsequent assignment changes do not modify existing reading farm references. Dataset tables/exports and historical charts use each reading's original farm. Assignment records retain previous farm, start/end time and the reading boundary; a new assignment starts without showing readings from previous assignments, including a move back to a former farm. New uploads are associated with the current assignment at server receipt time, not inferred from a device-supplied timestamp. Harvest/fertilizer notebooks are unaffected.
