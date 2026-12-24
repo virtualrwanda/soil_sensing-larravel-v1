@@ -2,8 +2,8 @@
 namespace App\Support;
 use Illuminate\Support\Facades\DB;
 class FarmAnalytics {
- public static function forUser(int $userId):array {
- $farms=DB::table('farms')->where('user_id',$userId)->get();$ids=$farms->pluck('id');$devices=DB::table('devices')->whereIn('farm_id',$ids)->get();$logs=DB::table('farm_logs')->whereIn('farm_id',$ids)->get();
+ public static function forUser(int $userId,?int $farmId=null):array {
+ $farms=DB::table('farms')->where('user_id',$userId)->when($farmId,fn($q)=>$q->where('id',$farmId))->get();$ids=$farms->pluck('id');$devices=DB::table('devices')->whereIn('farm_id',$ids)->get();$logs=DB::table('farm_logs')->whereIn('farm_id',$ids)->get();
  $latest=collect();foreach($devices as $device){$r=DB::table('readings')->where('device_id',$device->id)->orderByDesc('recorded_at')->orderByDesc('id')->first();if($r)$latest->push($r);}
  $trend=DB::table('readings')->whereIn('device_id',$devices->pluck('id'))->where('recorded_at','>=',now()->subDays(29)->startOfDay())->where('recorded_at','<=',now())->selectRaw('DATE(recorded_at) as day, AVG(moisture) as moisture, AVG(temperature) as temperature')->groupByRaw('DATE(recorded_at)')->orderBy('day')->get();
  $monthly=collect();for($i=5;$i>=0;$i--){$start=now()->startOfMonth()->subMonths($i);$end=$start->copy()->addMonth();$slice=$logs->filter(fn($l)=>$l->event_date >= $start->toDateString() && $l->event_date < $end->toDateString());$monthly->push(['month'=>$start->format('M Y'),'harvest'=>(float)$slice->where('kind','harvest')->sum('quantity_kg'),'nutrient'=>(float)$slice->where('kind','nutrient')->sum('quantity_kg')]);}

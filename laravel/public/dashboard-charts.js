@@ -1,11 +1,11 @@
-(()=>{
+window.initDashboardCharts=()=>{
 const source=document.getElementById('soil-trend-data');if(!source)return;
 const status=document.getElementById('line-chart-status');if(!window.Chart){status.textContent='Charts could not load. Check your internet connection; the data table below remains available.';return;}
 const rows=JSON.parse(source.textContent),charts=[];
 const specs=[['moisture',[['moisture','Moisture','#3b82f6']],'%'],['temperature',[['temperature','Temperature','#f59e0b']],'°C'],['nutrients',[['n','N','#3b82f6'],['p','P','#8b5cf6'],['k','K','#f59e0b']],'mg/kg'],['ph',[['ph','pH','#8b5cf6']],'pH'],['ec',[['ec','EC','#06b6d4']],'µS/cm']];
 const format=v=>Number(v).toLocaleString(undefined,{maximumFractionDigits:2});
 const crosshair={id:'hoverGuide',afterDraw(chart){const active=chart.tooltip?.getActiveElements();if(!active?.length)return;const x=active[0].element.x,{ctx,chartArea}=chart;ctx.save();ctx.beginPath();ctx.setLineDash([3,4]);ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;ctx.moveTo(x,chartArea.top);ctx.lineTo(x,chartArea.bottom);ctx.stroke();ctx.restore();}};
-function paint(days){
+function paint(days){ window.soilChartDays=days;
  const slice=rows.slice(-days);charts.forEach(c=>c.destroy());charts.length=0;
  specs.forEach(([id,series,unit])=>{
  const reported=slice.filter(r=>series.some(([key])=>r[key]!==null)),last=reported.at(-1);
@@ -18,5 +18,5 @@ function paint(days){
  status.textContent=slice.some(r=>Object.keys(r).some(k=>k!=='day'&&r[k]!==null))?'':'No sensor readings in this period. Upload a dataset or connect a device.';
  document.querySelectorAll('.line-chart-range button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.days)===days)));
 }
-document.querySelectorAll('.line-chart-range button').forEach(b=>b.addEventListener('click',()=>paint(Number(b.dataset.days))));paint(30);
-})();
+document.querySelectorAll('.line-chart-range button').forEach(b=>b.addEventListener('click',()=>paint(Number(b.dataset.days))));window.destroyDashboardCharts=()=>charts.forEach(chart=>chart.destroy());paint(window.soilChartDays||30);
+};window.initDashboardCharts();

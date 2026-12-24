@@ -1,8 +1,10 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SoilScan — Farm dashboard</title>@include('partials.tailwind')<link rel="stylesheet" href="{{ asset('style.css') }}"></head><body class="workspace {{ $page === 'map' ? 'map-workspace' : '' }}">@include('partials.sidebar')<main class="workspace-main"><div class="welcome" id="overview"><div><small>GOOD TO SEE YOU, {{ mb_strtoupper(explode(' ',trim(auth()->user()->name))[0]) }}</small><h1>{{ $pageTitle }}</h1></div><span class="welcome-date">{{ now()->format('l, j F Y') }}</span></div>@if(session('status'))<aside>{{ session('status') }}</aside>@endif
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SoilScan — Farm dashboard</title>@include('partials.tailwind')<link rel="stylesheet" href="{{ asset('style.css') }}"></head><body class="workspace {{ $page === 'map' ? 'map-workspace' : '' }}">@include('partials.sidebar')<main class="workspace-main"><div class="welcome" id="overview"><div><small>GOOD TO SEE YOU, {{ mb_strtoupper(explode(' ',trim(auth()->user()->name))[0]) }}</small><h1>{{ $pageTitle }}</h1></div><span class="welcome-date">{{ now()->format('l, j F Y') }}</span></div>@if(session('status'))<aside>{{ session('status') }}</aside>@endif
 @if($errors->any())<aside>@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</aside>@endif
 <div class="page-content page-{{ $page }}">
 @if($page==='overview')
+@include('partials.overview-selector')
 @include('partials.overview')
+<script src="{{ asset('overview-live.js') }}" defer></script>
 @endif
 @if($page==='weather')
 @include('partials.weather')
@@ -50,6 +52,3 @@
 </section>@endforeach
 
 @endif</div><footer>N/P/K: mg/kg · EC: µS/cm · Weather: <a href="https://open-meteo.com/">Open-Meteo</a> model estimates. Calendar: NISR.</footer></main><script src="{{ asset('navigation.js') }}" defer></script><script src="{{ asset('weather.js') }}" defer></script><script src="{{ asset('notebook.js') }}" defer></script></body></html>
-
-
-
