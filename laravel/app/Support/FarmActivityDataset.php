@@ -19,6 +19,6 @@ class FarmActivityDataset
   return $query->select('l.id','l.event_date','l.kind','l.item','l.quantity_kg','f.name as farm_name','f.crop_code','f.upi','f.district','f.sector','f.cell','f.village','f.latitude','f.longitude','f.altitude','f.size_ha');
  }
  public static function values(object $row): array {
-  return [$row->event_date,$row->farm_name,$row->kind==='harvest'?'Harvest':'Fertilizer',$row->item,(float)$row->quantity_kg,$row->crop_code,$row->upi,$row->district,$row->sector,$row->cell,$row->village,$row->latitude,$row->longitude,$row->altitude,$row->size_ha];
+  return [$row->event_date,$row->farm_name,$row->kind==='harvest'?'Harvest':'Fertilizer',$row->item,(float)$row->quantity_kg,$row->crop_code,$row->upi,$row->district,$row->sector,$row->cell,$row->village,$row->latitude,$row->longitude,$row->altitude,$row->size_ha,RwandaSeason::forDate($row->event_date)];
  }
 }
