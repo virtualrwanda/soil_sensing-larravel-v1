@@ -40,11 +40,12 @@ Artisan::command('soil:backfill-weather {--farm= : Restrict to this farm ID} {--
   $history=\Illuminate\Support\Facades\DB::table('weather_readings')->whereIn('farm_id',$rows->pluck('farm_id')->filter()->unique())
    ->whereBetween('recorded_at',[$times->min()->startOfHour()->format('Y-m-d H:i:s'),$times->max()->format('Y-m-d H:i:s')])->get()->groupBy('farm_id');
   foreach($rows as $row){
-   if(!$row->farm_id||$row->latitude===null||$row->longitude===null){$skipped++;continue;}
+   [$lat,$lon]=\App\Support\ReadingWeather::location($row);
+   if(!$row->farm_id||$lat===null||$lon===null){$skipped++;continue;}
    $weather=\App\Support\ReadingWeather::fromHistory($row,(object)['id'=>$row->farm_id],$history->get($row->farm_id,collect()));
    if($weather && collect(\App\Support\HistoricalWeather::FIELDS)->every(fn($key)=>$weather->$key!==null))continue;
    $missing++;$day=\Carbon\CarbonImmutable::parse($row->recorded_at,'Africa/Kigali')->utc()->toDateString();
-   $key=$row->farm_id.'|'.$row->latitude.'|'.$row->longitude.'|'.$day;
+   $key=$row->farm_id.'|'.$lat.'|'.$lon.'|'.$day;
    if(count($groups)<$limit||isset($groups[$key]))$groups[$key]=$row;
   }
  });
@@ -53,3 +54,9 @@ Artisan::command('soil:backfill-weather {--farm= : Restrict to this farm ID} {--
  foreach($groups as $row){try{$changed+=\App\Support\HistoricalWeather::repair($row);}catch(\Throwable $e){report($e);$failed++;$this->error('Historical weather unavailable for reading '.$row->id.'; left unchanged.');}}
  $this->info("Weather hours inserted/repaired: $changed; failed location-days: $failed. Historical values are model estimates, not on-site measurements.");return $failed?1:0;
 })->purpose('Fill missing weather from the saved reading coordinates and historical hour');
+
+Artisan::command('soil:weather-use-farm-locations {--farm= : Restrict to this farm ID}',function(){
+ $farm=$this->option('farm');if($farm!==null&&(!ctype_digit($farm)||(int)$farm<1)){$this->error('Use a positive farm ID.');return 1;}
+ $count=\App\Support\WeatherLocations::snapshotRegisteredFarms($farm?(int)$farm:null);
+ $this->info("Weather-only location snapshots saved for $count readings. Original sensor GPS remains unchanged; historical farm locations are unverified.");return 0;
+})->purpose('Use explicitly labelled registered farm coordinates for weather when sensor GPS is missing');

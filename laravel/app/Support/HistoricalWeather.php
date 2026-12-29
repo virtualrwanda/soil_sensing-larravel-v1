@@ -10,6 +10,8 @@ class HistoricalWeather
 
     public static function repair(object $reading): int
     {
+        $reading=clone $reading;
+        [$reading->latitude,$reading->longitude,$locationSource]=ReadingWeather::location($reading);
         if (!$reading->farm_id || $reading->latitude === null || $reading->longitude === null) {
             throw new \InvalidArgumentException('A saved farm and complete reading GPS pair are required.');
         }
@@ -62,7 +64,7 @@ class HistoricalWeather
                 $row[$key]=$value;$any=$any||$value!==null;
             }
             if (!$any) continue;
-            $row['payload']=json_encode(['kind'=>'historical_model_estimate','requested_latitude'=>(float)$reading->latitude,
+            $row['payload']=json_encode(['kind'=>'historical_model_estimate','location_source'=>$locationSource,'requested_latitude'=>(float)$reading->latitude,
                 'requested_longitude'=>(float)$reading->longitude,'provider_latitude'=>$data['latitude']??null,
                 'provider_longitude'=>$data['longitude']??null,'hourly_units'=>$data['hourly_units'],
                 'time'=>$stamp,'values'=>array_intersect_key($row,array_flip(self::FIELDS))],JSON_THROW_ON_ERROR);

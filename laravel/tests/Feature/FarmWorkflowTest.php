@@ -9,7 +9,7 @@ class FarmWorkflowTest extends TestCase {
  public function test_owner_can_register_farm_device_and_ingest_reading():void {
  $u=User::factory()->create();$this->actingAs($u)->post('/farm',['name'=>'Kigali field','crop_code'=>'MAIZE','size_ha'=>2,'latitude'=>-1.9,'longitude'=>30])->assertRedirect();$f=DB::table('farms')->first();
  $response=$this->post('/device',['farm_id'=>$f->id,'serial'=>'RW-001']);$response->assertRedirect();$key=str_replace('Copy this device key now: ','',session('status'));
- $this->withToken($key)->postJson('/api/readings',['serial'=>'RW-001','n'=>45,'ph'=>6.3,'time'=>'2026-12-18T10:00:00+02:00'])->assertCreated()->assertJsonPath('season','A 2027');$this->assertDatabaseHas('readings',['n'=>45]);
+ $this->withToken($key)->postJson('/api/readings',['serial'=>'RW-001','n'=>45,'ph'=>6.3,'time'=>'2026-12-18T10:00:00+02:00'])->assertCreated()->assertJsonPath('season','A 2027');$this->assertDatabaseHas('readings',['n'=>45,'latitude'=>null,'longitude'=>null,'weather_latitude'=>-1.9,'weather_longitude'=>30,'weather_location_source'=>'registered-farm-at-receipt']);
  $this->post('/log',['farm_id'=>$f->id,'kind'=>'harvest','item'=>'Maize','quantity_kg'=>500,'event_date'=>'2026-12-18'])->assertRedirect();$this->get('/dashboard/farms')->assertOk()->assertSee('Kigali field')->assertSee('500');
  }
  public function test_other_users_cannot_register_devices_on_foreign_farms():void {$owner=User::factory()->create();$id=DB::table('farms')->insertGetId(['user_id'=>$owner->id,'name'=>'Private','crop_code'=>'BEAN','size_ha'=>1,'latitude'=>0,'longitude'=>30]);$this->actingAs(User::factory()->create())->post('/device',['farm_id'=>$id,'serial'=>'ATTACK'])->assertNotFound();}
