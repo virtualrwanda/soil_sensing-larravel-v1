@@ -46,3 +46,6 @@ Route::get('/overview/live',[\App\Http\Controllers\LiveReadingController::class,
 Route::post('/devices/{device}/reassign',[\App\Http\Controllers\DeviceController::class,'reassign'])->whereNumber('device')->middleware('auth');
 
 Route::get('/weather/export',[\App\Http\Controllers\WeatherController::class,'export'])->middleware('auth');
+
+Route::get('/farms/{farm}/map-data',[\App\Http\Controllers\MapFarmController::class,'show'])->whereNumber('farm')->middleware(['auth','throttle:30,1']);
+Route::post('/farms/{farm}/boundary',[\App\Http\Controllers\MapFarmController::class,'boundary'])->whereNumber('farm')->middleware(['auth','throttle:20,1']);
