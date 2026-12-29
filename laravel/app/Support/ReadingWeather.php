@@ -13,7 +13,7 @@ class ReadingWeather {
   return DB::table('weather_readings')->where('farm_id',$farm->id)
    ->whereBetween('latitude',[(float)$lat-0.00001,(float)$lat+0.00001])
    ->whereBetween('longitude',[(float)$lon-0.00001,(float)$lon+0.00001])
-   ->whereBetween('recorded_at',[$time->subHour()->format('Y-m-d H:i:s'),$time->format('Y-m-d H:i:s')])
+   ->whereBetween('recorded_at',[$time->startOfHour()->format('Y-m-d H:i:s'),$time->format('Y-m-d H:i:s')])
    ->orderByDesc('recorded_at')->first();
  }
  public static function values(?object $weather): array {return array_map(fn($key)=>$weather->$key??null,self::KEYS);}
