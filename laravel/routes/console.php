@@ -36,9 +36,12 @@ Artisan::command('soil:backfill-weather {--farm= : Restrict to this farm ID} {--
  if(!$limit||$limit<1||$limit>1000||($farm!==null&&(!ctype_digit($farm)||(int)$farm<1))){$this->error('Use a positive farm ID and a limit from 1 to 1000.');return 1;}
  $groups=[];$missing=0;$skipped=0;$failed=0;$changed=0;
  \Illuminate\Support\Facades\DB::table('readings')->when($farm,fn($q)=>$q->where('farm_id',$farm))->orderBy('id')->chunkById(500,function($rows)use(&$groups,&$missing,&$skipped,$limit){
+  $times=$rows->map(fn($row)=>\Carbon\CarbonImmutable::parse($row->recorded_at,'Africa/Kigali')->utc());
+  $history=\Illuminate\Support\Facades\DB::table('weather_readings')->whereIn('farm_id',$rows->pluck('farm_id')->filter()->unique())
+   ->whereBetween('recorded_at',[$times->min()->startOfHour()->format('Y-m-d H:i:s'),$times->max()->format('Y-m-d H:i:s')])->get()->groupBy('farm_id');
   foreach($rows as $row){
    if(!$row->farm_id||$row->latitude===null||$row->longitude===null){$skipped++;continue;}
-   $weather=\App\Support\ReadingWeather::find($row,(object)['id'=>$row->farm_id]);
+   $weather=\App\Support\ReadingWeather::fromHistory($row,(object)['id'=>$row->farm_id],$history->get($row->farm_id,collect()));
    if($weather && collect(\App\Support\HistoricalWeather::FIELDS)->every(fn($key)=>$weather->$key!==null))continue;
    $missing++;$day=\Carbon\CarbonImmutable::parse($row->recorded_at,'Africa/Kigali')->utc()->toDateString();
    $key=$row->farm_id.'|'.$row->latitude.'|'.$row->longitude.'|'.$day;

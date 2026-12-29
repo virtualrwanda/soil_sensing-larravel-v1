@@ -69,12 +69,15 @@ class HistoricalWeather
             $rows[]=$row;
         }
         return DB::transaction(function()use($rows){
-            $changed=0;
+            if (!$rows) return 0;
+            $location=array_intersect_key($rows[0],array_flip(['farm_id','latitude','longitude']));
+            $existingRows=DB::table('weather_readings')->where($location)
+                ->whereIn('recorded_at',array_column($rows,'recorded_at'))->lockForUpdate()->get()->keyBy('recorded_at');
+            $changed=DB::table('weather_readings')->insertOrIgnore($rows);
             foreach ($rows as $row) {
-                $key=array_intersect_key($row,array_flip(['farm_id','latitude','longitude','recorded_at']));
-                if (DB::table('weather_readings')->insertOrIgnore($row)) {$changed++;continue;}
+                $existing=$existingRows->get($row['recorded_at']);
+                if (!$existing) continue;
                 // Preserve existing measurements; fill only missing values and retain their provenance.
-                $existing=DB::table('weather_readings')->where($key)->lockForUpdate()->first();
                 $updates=[];
                 foreach(self::FIELDS as $field)if($existing->$field===null&&$row[$field]!==null)$updates[$field]=$row[$field];
                 if($updates){
@@ -88,4 +91,5 @@ class HistoricalWeather
             return $changed;
         });
     }
-}
+}
+
