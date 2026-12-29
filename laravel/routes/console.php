@@ -22,3 +22,10 @@ Artisan::command('soil:check-config',function(){
 })->purpose('Verify deployment configuration without exposing secrets');
 
 Artisan::command('soil:make-admin {user : Existing user ID}',function(){ $user=\App\Models\User::find($this->argument('user'));if(!$user){$this->error('User not found');return 1;}$user->is_admin=true;$user->save();$this->info('Administrator access granted to user ID '.$user->id);return 0;})->purpose('Explicitly grant administrator access to an existing account');
+
+Artisan::command('soil:collect-weather',function(){
+ $failed=0;$count=0;
+ \Illuminate\Support\Facades\DB::table('farms')->orderBy('id')->chunkById(100,function($farms)use(&$failed,&$count){foreach($farms as $farm){try{\App\Support\FarmWeather::collect($farm);$count++;}catch(\Throwable $e){report($e);$failed++;$this->error('Weather collection failed for farm '.$farm->id);}}});
+ $this->info("Weather collected for $count farms; $failed failed.");return $failed?1:0;
+})->purpose('Save current geolocated farm weather to the database');
+\Illuminate\Support\Facades\Schedule::command('soil:collect-weather')->hourly()->withoutOverlapping();

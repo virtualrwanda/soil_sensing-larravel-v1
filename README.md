@@ -27,7 +27,9 @@ N/P/K are mg/kg, moisture %, temperature Celsius, EC µS/cm, altitude metres and
 
 Calendar: A September–February (ending-year label), B March–June, C July–September. September defaults to A; C overlaps for marshland agriculture. This is calendar context, not rainfall prediction. Source: https://www.statistics.gov.rw/sites/default/files/documents/2025-02/SAS%202024B.pdf
 
-Weather is fetched on demand from Open-Meteo in the browser and is not stored with historical readings. https://open-meteo.com/
+Weather is fetched server-side from Open-Meteo using each farm's registered coordinates and saved in `weather_readings`. These are model estimates, separate from soil sensor measurements. Current values, UTC observation/retrieval times, coordinate snapshots and the provider payload (including the forecast) are retained. Repeated farm/location/observation timestamps update the same record. Farmers can download their own history from Weather. District, sector and cell are optional farm registration/edit fields.
+
+Run `php artisan migrate` to add the location fields and weather history table. Run `php artisan soil:collect-weather` for collection now. For continuous hourly collection, configure the host scheduler to run `php artisan schedule:run` every minute from `laravel/`. On serverless hosting, use an external scheduled worker with the same database; page visits alone cannot ensure continuous collection. Requests are cached for 15 minutes; failures do not create synthetic weather rows. Existing history is retained when coordinates change. Units: air temperature ?C, humidity %, precipitation mm per provider interval, wind km/h. https://open-meteo.com/
 
 Tests: `php artisan test` (isolated SQLite in-memory database). Use HTTPS, APP_DEBUG=false, dedicated DB credentials and backups for public deployment. The original database is not automatically migrated into Laravel.
 

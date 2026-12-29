@@ -44,3 +44,5 @@ Route::get('/overview/live',[\App\Http\Controllers\LiveReadingController::class,
 
 
 Route::post('/devices/{device}/reassign',[\App\Http\Controllers\DeviceController::class,'reassign'])->whereNumber('device')->middleware('auth');
+
+Route::get('/weather/export',[\App\Http\Controllers\WeatherController::class,'export'])->middleware('auth');
