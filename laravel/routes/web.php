@@ -49,3 +49,6 @@ Route::get('/weather/export',[\App\Http\Controllers\WeatherController::class,'ex
 
 Route::get('/farms/{farm}/map-data',[\App\Http\Controllers\MapFarmController::class,'show'])->whereNumber('farm')->middleware(['auth','throttle:30,1']);
 Route::post('/farms/{farm}/boundary',[\App\Http\Controllers\MapFarmController::class,'boundary'])->whereNumber('farm')->middleware(['auth','throttle:20,1']);
+
+Route::get('/datasets/field-records/table',[\App\Http\Controllers\FieldDatasetController::class,'table'])->middleware('auth');
+Route::get('/datasets/field-records/export',[\App\Http\Controllers\FieldDatasetController::class,'export'])->middleware('auth');
